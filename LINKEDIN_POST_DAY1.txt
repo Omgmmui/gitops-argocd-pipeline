@@ -1,0 +1,58 @@
+─────────────────────────────────────────────
+LINKEDIN POST — Day 1 of #100DaysOfDevOps
+─────────────────────────────────────────────
+
+Day 1 of #100DaysOfDevOps — and I just pushed my first real DevOps project to GitHub.
+
+6 months ago I didn't know what "GitOps" meant.
+
+Today I built a pipeline where pushing one line of code:
+→ Triggers a GitHub Actions workflow
+→ Builds and pushes a Docker image automatically
+→ Updates the Kubernetes manifest in Git
+→ ArgoCD detects the change and deploys to the cluster
+
+Zero manual kubectl commands. Git is the source of truth.
+
+Here's what the flow looks like:
+
+git push → CI builds image → CI updates k8s manifest → ArgoCD syncs cluster ✓
+
+It took me 3 attempts to get the ArgoCD application manifest right.
+It took me 2 hours to understand why the image tag wasn't updating.
+It took me 1 very satisfying moment when I watched ArgoCD turn green.
+
+The full project is live on GitHub — Dockerfile, GitHub Actions workflow, Kubernetes manifests, ArgoCD config, and a setup script that bootstraps everything locally in one command.
+
+Link in the comments.
+
+Over the next 100 days I'm building 15 projects like this, documenting every win and every mistake publicly.
+
+If you're learning DevOps too — follow along. I'll share everything.
+
+What's your go-to tool for local Kubernetes development? I went with k3d — curious what others use.
+
+#100DaysOfDevOps #DevOps #GitOps #Kubernetes #ArgoCD #GitHub #LearningInPublic #CloudEngineering #DevOpsEngineer
+
+─────────────────────────────────────────────
+COMMENT (post separately, first comment):
+─────────────────────────────────────────────
+
+🔗 GitHub repo: https://github.com/YOUR_GITHUB_USERNAME/gitops-argocd-pipeline
+
+Full stack:
+• App: Python / Flask
+• CI: GitHub Actions
+• Registry: GitHub Container Registry
+• Cluster: k3d (k3s in Docker)
+• GitOps: ArgoCD
+
+Star the repo if you find it useful — it helps others discover it too ⭐
+
+─────────────────────────────────────────────
+POSTING TIPS:
+─────────────────────────────────────────────
+• Post time: Tuesday or Wednesday, 8–9am your local time
+• Add a screenshot: ArgoCD UI showing your app as "Synced + Healthy" (green)
+• Reply to EVERY comment in the first hour — this is critical for reach
+• Pin this post to your LinkedIn profile after publishing

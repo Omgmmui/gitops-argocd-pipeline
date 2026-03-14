@@ -1,0 +1,64 @@
+# Deployment — tells Kubernetes how to run our app
+# The CI workflow automatically updates the `image:` tag below on every push.
+# ArgoCD detects that change and triggers a rolling update. That's the GitOps loop.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitops-demo-app
+  namespace: gitops-demo
+  labels:
+    app: gitops-demo-app
+spec:
+  replicas: 2                          # Run 2 copies for basic availability
+
+  selector:
+    matchLabels:
+      app: gitops-demo-app
+
+  strategy:
+    type: RollingUpdate                 # Zero-downtime deploys
+    rollingUpdate:
+      maxUnavailable: 0                 # Never take a pod down before the new one is up
+      maxSurge: 1                       # Allow 1 extra pod during the transition
+
+  template:
+    metadata:
+      labels:
+        app: gitops-demo-app
+    spec:
+      containers:
+        - name: app
+          # ⚠️  CI workflow updates this line automatically — do not edit manually
+          image: ghcr.io/YOUR_GITHUB_USERNAME/gitops-argocd-pipeline/app:latest
+          ports:
+            - containerPort: 5000
+          env:
+            - name: ENV
+              value: "production"
+            - name: APP_VERSION
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['app']   # Uses the label as version
+
+          # Health checks — Kubernetes restarts the pod if these fail
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+          # Resource limits — prevents one pod from starving the node
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"

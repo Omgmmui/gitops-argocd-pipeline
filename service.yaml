@@ -1,0 +1,14 @@
+# Service — exposes the Deployment as a stable network endpoint inside the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitops-demo-svc
+  namespace: gitops-demo
+spec:
+  selector:
+    app: gitops-demo-app             # Routes traffic to pods with this label
+  ports:
+    - protocol: TCP
+      port: 80                       # Port the Service listens on
+      targetPort: 5000               # Port the container listens on
+  type: ClusterIP                    # Internal only — the Ingress handles external traffic

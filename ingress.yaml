@@ -1,0 +1,22 @@
+# Ingress — routes external HTTP traffic into the cluster
+# Requires an ingress controller (e.g. nginx). See scripts/setup.sh.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gitops-demo-ingress
+  namespace: gitops-demo
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: gitops-demo.local          # Change this to your domain in production
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gitops-demo-svc
+                port:
+                  number: 80

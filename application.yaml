@@ -1,0 +1,33 @@
+# ArgoCD Application — tells ArgoCD what to watch and where to deploy it.
+#
+# How this works:
+#   1. ArgoCD watches the `k8s/` folder in your GitHub repo (source.path below)
+#   2. When it detects a change (e.g. CI updated the image tag in deployment.yaml)
+#      it automatically syncs the cluster to match the repo state
+#   3. That's the GitOps loop: Git is the single source of truth
+#
+# Apply this once: kubectl apply -f argocd/application.yaml -n argocd
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-demo
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    # ⚠️  Replace with your actual GitHub repo URL
+    repoURL: https://github.com/YOUR_GITHUB_USERNAME/gitops-argocd-pipeline
+    targetRevision: main
+    path: k8s                          # ArgoCD watches this directory
+
+  destination:
+    server: https://kubernetes.default.svc   # The cluster ArgoCD is running in
+    namespace: gitops-demo
+
+  syncPolicy:
+    automated:
+      prune: true                      # Delete resources removed from Git
+      selfHeal: true                   # Auto-correct manual cluster changes
+    syncOptions:
+      - CreateNamespace=true           # Creates the namespace if it doesn't exist
